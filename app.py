@@ -4,7 +4,7 @@ from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 import pandas as pd
 import streamlit as st
-from config import DEFAULT_PREFS, models, secret
+from config import DEFAULT_PREFS, models, secret, supabase_public_key
 from store import Store, client
 from attachments import extract, upload, MAX_FILES
 from providers import stream, ProviderFailure
@@ -21,7 +21,7 @@ def fail(message):
 def login():
     st.title('Your university workspace')
     st.caption('Sign in to keep your conversations, preferences, and files private.')
-    missing = [name for name in ('SUPABASE_URL', 'SUPABASE_ANON_KEY') if not secret(name)]
+    missing = ([] if secret('SUPABASE_URL') else ['SUPABASE_URL']) + ([] if supabase_public_key() else ['SUPABASE_ANON_KEY (or SUPABASE_PUBLISHABLE_KEY)'])
     if missing:
         st.warning('Workspace setup is incomplete. The administrator must configure: ' + ', '.join(missing) + '. Set these in hosting secrets; never paste credentials into chat.')
     with st.form('login'):

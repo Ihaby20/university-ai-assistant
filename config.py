@@ -1,6 +1,7 @@
 """Server-only configuration. Environment takes precedence over Streamlit secrets."""
 import json
 import os
+import base64
 import streamlit as st
 from dotenv import load_dotenv
 load_dotenv()
@@ -49,3 +50,18 @@ DEFAULT_ADMIN = dict(azure_monthly=25, anthropic_monthly=6, combined_daily=5,
 DEFAULT_PREFS = dict(theme='System', accent='#6175de', font_size=16, memory_enabled=False,
                      custom_instructions='', language='English', response_style='Clear and concise',
                      default_model='', default_effort='', notifications=True)
+
+
+def supabase_public_key():
+    for name in ('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_KEY'):
+        key = str(secret(name, '') or '')
+        if key.startswith('sb_publishable_'):
+            return key
+        try:
+            payload = key.split('.')[1]
+            claims = json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4)))
+            if claims.get('role') == 'anon':
+                return key
+        except (IndexError, ValueError, UnicodeError):
+            pass
+    return None

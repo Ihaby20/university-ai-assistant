@@ -1,10 +1,10 @@
 """Every query uses the user's JWT and database RLS; no service-role key."""
 from supabase import create_client
-from config import secret
+from config import secret, supabase_public_key
 
 
 def client():
-    url, key = secret('SUPABASE_URL'), secret('SUPABASE_ANON_KEY')
+    url, key = secret('SUPABASE_URL'), supabase_public_key()
     if not url or not key:
         raise ValueError('Configure SUPABASE_URL and SUPABASE_ANON_KEY in server secrets.')
     return create_client(url, key)
