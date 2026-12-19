@@ -1,0 +1,11 @@
+# Run the existing Streamlit application
+
+1. Review and apply `supabase/migrations/202612190001_workspace.sql` to your connected Supabase project. If tables with these names already exist, reconcile their columns and policies before applying. The workspace schema has been applied to the connected Supabase project.
+2. Configure the variable names in `.env.example` as Streamlit server secrets. Do not put secrets in GitHub. `SUPABASE_ANON_KEY` is the project publishable/anon key, never the service-role key. Use your Azure resource root endpoint and its supported API version.
+3. Define `AI_MODELS_JSON` as an array of objects with `id`, `label`, `provider` (`azure` or `anthropic`), `model` (deployment ID for Azure), `vision` (boolean), `efforts` (supported values only), and optional `max_output_tokens`. Existing Azure deployment secret names remain supported. No model capability is assumed by default. Claude reasoning controls are disabled until a model-specific adapter is added.
+4. Run `pip install -r requirements.txt`, then `streamlit run app.py` with Python 3.12. Configure your Supabase authentication site URL/redirect URLs and email confirmation settings.
+5. To appoint an administrator, update that account's `profiles.is_admin` using the Supabase SQL Editor. Ordinary users have no permission to change this flag. Set current prices in Settings as USD per million tokens. Leave unknown prices absent.
+
+No paid model requests are required for local validation. Keep credentials in Streamlit server secrets.
+
+Current limitations: Stop uses Streamlit's built-in toolbar control and interrupted partial answers are not persisted. Response copying uses Streamlit's code-copy control; markdown code and math rendering use Streamlit's built-in renderer. Retry is manual and guarded by actual provider retry headers, with no automatic retry loop. Administrator hard budgets are a single-user warning/control mechanism, not an atomic billing enforcement system. Usage for interrupted requests may be unavailable. Model and provider token limits must be configured for your actual deployments. Weekly and daily reporting uses UTC. A real account and configured provider are required to validate authentication, RLS, storage, and live streaming; no paid verification has been performed.
