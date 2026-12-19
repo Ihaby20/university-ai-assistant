@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 import streamlit as st
 from config import DEFAULT_PREFS, models, secret, supabase_public_key
-from store import Store, client
+from store import Store, client, authentication_error
 from attachments import extract, upload, MAX_FILES
 from providers import stream, ProviderFailure
 from usage import estimate, warnings, total, since, hard_limit_reached
@@ -29,6 +29,10 @@ def login():
         password = st.text_input('Password', type='password')
         action = st.selectbox('Action', ['Sign in', 'Create account'])
         if st.form_submit_button(action, type='primary'):
+            email = email.strip()
+            if not email or not password:
+                st.error('Enter your email and password before continuing.')
+                st.stop()
             try:
                 auth = client().auth
                 result = auth.sign_in_with_password(dict(email=email, password=password)) if action == 'Sign in' else auth.sign_up(dict(email=email, password=password))
@@ -36,8 +40,8 @@ def login():
                     st.session_state.auth = result.session
                     st.rerun()
                 st.success('Check your email to confirm your account, then sign in.')
-            except Exception:
-                st.error('Authentication failed. Check your details, email confirmation, and Supabase configuration.')
+            except Exception as error:
+                st.error(authentication_error(error))
     st.stop()
 
 
